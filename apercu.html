@@ -1730,6 +1730,47 @@ body{position:fixed;inset:0;height:100dvh;isolation:isolate}
  #root.profile .nick input{height:40px}
  #root.profile .parts{margin-bottom:6px}
 }
+/* Le portrait utilise la hauteur réellement disponible entre l'en-tête
+   et les onglets, y compris si le téléphone a une encoche. */
+@media(max-width:824px){
+ #root.profile>.editor{container:wardrobe / size;flex:1 1 0;justify-content:safe center}
+ @container wardrobe (min-height:591px){
+  #root.profile .visual .face-stage{width:clamp(100px,100cqh - 540px,232px)}
+  #root.profile .visual .roster-controls{max-width:min(100%,358px)}
+ }
+ @container wardrobe (max-height:739px){
+  #root.profile .details .primary{min-height:45px;padding:8px 12px}
+  #root.profile .parts label{padding-block:3px}
+  #root.profile .details .parts{gap:5px;margin-bottom:8px}
+  #root.profile .details .nick{margin-bottom:6px}
+  #root.profile .details .nick input{height:43px}
+  #root.profile .details .line{margin-bottom:4px}
+ }
+ @container wardrobe (max-height:639px){
+  #root.profile .details .note{display:none}
+  #root.profile .visual .roster-controls{max-width:min(100%,318px);margin-top:0}
+  #root.profile .cast-nav button{height:26px}
+ }
+ @container wardrobe (max-height:590px){
+  #root.profile .visual{flex-direction:row;align-items:center;justify-content:center;gap:10px;width:100%}
+  #root.profile .visual .face-stage{width:min(27%,104px);max-width:104px;min-width:84px;padding-bottom:36px}
+  #root.profile .visual .face-stage .ib{top:auto;bottom:-6px;right:0;width:38px;height:38px}
+  #root.profile .vault-open{right:auto;left:0;top:auto;bottom:-6px;width:38px;height:38px;border-radius:50%}
+  #root.profile .vault-open span{display:none}
+  #root.profile .vault-open .icon{width:21px;height:21px}
+  #root.profile .vault-open b{font-size:.66rem;min-width:18px;padding:3px}
+  #root.profile .visual .roster-controls{flex:1;max-width:290px}
+  #root.profile .cast{grid-auto-columns:calc((100% - 3 * var(--sp))/4.1);--sp:5px;gap:5px}
+  #root.profile #cast-name{font-size:.74rem}
+ }
+ @container wardrobe (max-height:485px){
+  #root.profile .parts label{padding-block:2px}
+  #root.profile .details .nick input{height:38px}
+  #root.profile .details .primary{min-height:42px}
+  #root.profile .visual .roster-controls{max-width:222px}
+  #root.profile .visual .face-stage{width:87px}
+ }
+}
 
 /* En paysage, le tapis garde toute la hauteur. Le pouce droit accède
    aux commandes dans la colonne latérale, hors de la zone de jeu. */
