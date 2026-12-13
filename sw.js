@@ -1,5 +1,5 @@
 // Public shell only. The game server, players, invites and requests are never cached.
-const version='ab29b7c4cce365e8',prefix='psc:mobile:v1:',key=prefix+version;
+const version='c9c3ed55d0a719a1',prefix='psc:mobile:v1:',key=prefix+version;
 const relative=name=>new URL(name,self.registration.scope).href;
 const start=relative('index.html');
 const resources=['index.html','manifest.webmanifest','psc-192.png','psc-512.png','psc-180.png','psc-maskable.png'].map(relative);
