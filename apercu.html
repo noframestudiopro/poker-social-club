@@ -679,8 +679,14 @@ body:has(.table) .pattern:after{
 .pace{margin-bottom:9px}.speed #plan{font-size:clamp(.76rem,3.55vw,.92rem);font-variant-numeric:tabular-nums}.speed{display:grid;gap:5px;margin:0 0 20px;background:#0d102980;padding:13px;border-radius:14px;border:1px solid #aebeff44}
 .speed div{display:flex;gap:6px;align-items:center;font-size:.88rem;color:#cfcdfd}
 .speed small{color:#afb6d3;font-size:.78rem}
-.mixer{margin:4px 0 18px}
-.toggle{display:flex;min-height:44px;width:100%;justify-content:space-between;font-size:.93rem}
+.mixer{margin:4px 0 16px;padding:2px 15px;border:1px solid #b5c5ff20;border-radius:17px;background:#06081752}
+.toggle{display:flex;min-height:49px;width:100%;justify-content:space-between;font-size:.96rem;font-weight:700}
+.toggle:disabled,.music-level:has(input:disabled){opacity:.46}
+.toggle+.toggle,.music-level+.toggle{border-top:1px solid #b5c5ff20}
+.music-level{display:grid;grid-template-columns:1fr auto;align-items:center;color:#c1c6e2;font-size:.83rem;padding:0 0 4px;gap:0 5px}
+.music-level output{font-variant-numeric:tabular-nums;color:#c8c3ff}
+.music-level input{grid-column:1/-1;width:100%;margin:0;min-height:42px;accent-color:#9179ff;cursor:pointer;touch-action:pan-y}
+.sheet p.audio-note{font-size:.87rem;line-height:1.45;color:#c1c6e2;margin:0 2px}
 .toggle i{display:flex;width:44px;height:24px;padding:3px;border-radius:14px;background:#404354}
 .toggle i:before{content:"";width:18px;height:18px;border-radius:50%;background:white}
 .toggle[aria-checked=true] i{background:var(--accent);justify-content:flex-end}
@@ -1640,12 +1646,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 body{position:fixed;inset:0;height:100dvh;isolation:isolate}
 #root{height:100%;min-height:0;max-height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
 #root:is(.club,.lobby){
- padding-top:max(env(safe-area-inset-top),8px);padding-bottom:max(env(safe-area-inset-bottom),5px);
+ --head-gap:14px;
+ padding-top:calc(env(safe-area-inset-top,0px) + var(--head-gap));padding-bottom:max(env(safe-area-inset-bottom),5px);
  padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right))
 }
 #root.table{
  padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));
- padding-block:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))
+ padding-block:calc(env(safe-area-inset-top,0px) + 8px) max(8px,env(safe-area-inset-bottom))
 }
 #root.home,#root.table>.play,#root.table>.dock,#root>header:not(:has(.talk-strip)),#root>nav{
  touch-action:pinch-zoom;-webkit-user-select:none;user-select:none
@@ -1671,7 +1678,7 @@ body{position:fixed;inset:0;height:100dvh;isolation:isolate}
 #root input,#layer input,#layer textarea{font-size:max(16px,1rem)}
 #layer #amount{font-size:1.75rem}
 @media(min-width:825px){
- #root.club{padding:18px max(4%,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(4%,env(safe-area-inset-left))}
+ #root.club{padding:calc(18px + env(safe-area-inset-top,0px)) max(4%,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(4%,env(safe-area-inset-left))}
  #root>.editor{align-items:safe center}
 }
 /* Le visuel se cale sur l'espace laissé par les boutons et les encoches. */
@@ -1686,7 +1693,7 @@ body{position:fixed;inset:0;height:100dvh;isolation:isolate}
  #root.home .welcome{gap:5%}
 }
 @media(max-height:740px){
- #root:is(.club,.lobby){gap:5px;padding-top:max(env(safe-area-inset-top),5px)}
+ #root:is(.club,.lobby){gap:5px;--head-gap:10px}
  #root.home .home-actions{gap:7px}
  #root.home .home-actions>.primary,#root.home .home-actions>.secondary{font-size:1rem;min-height:46px;padding:8px}
  #root.home .home-actions .account-strip{row-gap:0}
@@ -1708,7 +1715,7 @@ body{position:fixed;inset:0;height:100dvh;isolation:isolate}
  #root.home .welcome{flex-direction:row;gap:12px}
  #root.home .poster{height:100%}
  #root.home .home-actions{width:49%;max-width:400px}
- #root.club{padding-block:max(env(safe-area-inset-top),3px) max(env(safe-area-inset-bottom),3px)}
+ #root.club{padding-block:calc(env(safe-area-inset-top,0px) + 5px) max(env(safe-area-inset-bottom),3px)}
  #root.home .home-actions h2{display:none}
 }
 @media(max-height:365px){
@@ -1723,6 +1730,30 @@ body{position:fixed;inset:0;height:100dvh;isolation:isolate}
 }
 @media(orientation:portrait) and (max-height:510px){
  #root.home .account-strip .note{display:none}
+}
+
+/* La marge basse des onglets fait partie de la zone sûre. Le fond de la
+   barre reste continu jusque sous l’indicateur de retour à l’accueil. */
+@media(max-width:824px),(display-mode:standalone) and (orientation:portrait){
+ #root.club{padding-bottom:0}
+ #root.club>nav{
+  --tab-end:9px;
+  padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - var(--tab-end)));
+  isolation:isolate
+ }
+ #root.club>nav:after{
+  content:"";position:absolute;inset:0 calc(-1 * var(--edge));
+  z-index:-1;background:linear-gradient(180deg,#0b0b1666,#0b0b16fa);
+  box-shadow:none;pointer-events:none
+ }
+ #root.club>nav button{padding-bottom:var(--tab-end);min-height:44px}
+}
+@media(max-width:824px) and (max-height:740px){
+ #root.club>nav{--tab-end:7px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #root.club>nav{--tab-end:5px}
+ #root.club>nav button{min-height:36px}
 }
 
 @media(max-height:623px){
@@ -4215,7 +4246,7 @@ function avatar(i){return portrait(state?.looks?.[i]||CAST[i%CAST.length].look)}
 
 // PSC · Jetons réels, cartes et piano électrique. Aucun appel réseau.
 const salonAudio=(()=>{
-  let ctx,on=true,music=true,table=false,fx,band,timer,step=0,next=0;
+  let ctx,on=true,music=true,table=false,fx,band,timer,step=0,next=0,level=1;
   const rate=24000,tau=2*Math.PI,cache=new Map(),rand=Math.random;
   const hidden=()=>typeof document!=='undefined'&&document.hidden;
   function sample(key,length,draw){
@@ -4280,6 +4311,15 @@ const salonAudio=(()=>{
     fire(fxOrBand(name),b,t,v,.936+.128*rand(),pan);
   }
   function fxOrBand(name){return name==='brush'?band:fx}
+  // Un seul clic mat et court, distinct des jetons et du double toc du check.
+  function buttonTap(t){
+    const b=sample('button',.078,(m,h)=>{
+      m(0,528,.26,.009,.08,.0007);
+      m(.0006,978,.13,.006,.04);
+      h(0,.012,2040,.07,-.35,.86,.06);
+    });
+    fire(fx,b,t,.34,.98+rand()*.04)
+  }
   function note(bus,midi,t,v,bass=false,pan=0){
     // Transpose a small bank of piano tines and muted bass strings.
     const base=3*Math.round(midi/3),f=440*2**((base-69)/12);
@@ -4318,8 +4358,8 @@ const salonAudio=(()=>{
       step++;next+=dt;
     }
   }
-  function bus(){
-    const a=ctx.createGain();a.gain.value=1;a.connect(ctx.destination);return a;
+  function bus(gain=1){
+    const a=ctx.createGain();a.gain.value=gain;a.connect(ctx.destination);return a;
   }
   function stop(a){
     if(a){a.gain.setTargetAtTime(0,ctx.currentTime,.009);setTimeout(()=>a.disconnect(),96)}
@@ -4329,8 +4369,9 @@ const salonAudio=(()=>{
     if(!ctx)return;
     const live=on&&!hidden();
     if(live)fx=fx||bus();else fx=stop(fx);
-    if(live&&music&&table){
-      if(!band){band=bus();next=0;beat();timer=setInterval(beat,115)}
+    // Garder le même tempo et la même mesure quand on change d’écran.
+    if(live&&music){
+      if(!band){band=bus(level);next=0;beat();timer=setInterval(beat,115)}
     }else if(band){clearInterval(timer);band=stop(band);step-=step%4}
   }
   function unlock(){
@@ -4340,8 +4381,12 @@ const salonAudio=(()=>{
       sync();
     }catch{}
   }
-  function set(enabled,soundtrack,inTable){
+  function set(enabled,soundtrack,inTable,volume=70){
     if(table&&!inTable&&fx)fx=stop(fx);
+    // 70 % correspond au mix d’origine. Le curseur ne touche jamais aux effets.
+    const value=volume/70;
+    if(band&&value!==level)band.gain.setTargetAtTime(value,ctx.currentTime,.018);
+    level=value;
     on=enabled;music=soundtrack;table=inTable;sync();
   }
 
@@ -4384,7 +4429,8 @@ const salonAudio=(()=>{
   function play(kind,delaySeconds=0,amount=0){
     if(!ctx||!fx||hidden())return;
     const t=ctx.currentTime+Math.max(0,delaySeconds);
-    if(kind==='check'){
+    if(kind==='tap')buttonTap(t);
+    else if(kind==='check'){
       hit('knock',t,.83);hit('knock',t+.145,.67);
     }else if(kind==='fold')hit('fold',t);
     else if(['blind','call','raise','collect','pot'].includes(kind))jetons(kind,t,amount);
@@ -4922,11 +4968,13 @@ const symbols={...clubIcons,
 const ico=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${symbols[k]}</svg>`;
 const ib=(cmd,k,label)=>`<button class="ib" data-cmd="${cmd}" aria-label="${label}" title="${label}">${ico(k)}</button>`;
 
-const soundButton=()=>ib('sound',sound?'on':'off',sound?'Couper le son':'Activer le son');
+const soundButton=()=>mode==='table'
+  ?ib('sound',sound?'on':'off',sound?'Couper le son':'Activer le son')
+  :ib('audio-panel',sound?'on':'off','Paramètres audio');
 const logo=`<span class="brand">${mark}</span>`;
 function toast(message){const t=$('#toast');t.hidden=false;t.textContent=message;clearTimeout(notice);notice=setTimeout(()=>t.hidden=true,3400)}
-function unlock(){salonAudio.unlock();syncAudio()}
-function syncAudio(){salonAudio.set(sound,music,mode==='table')}
+function unlock(){syncAudio();if(sound)salonAudio.unlock()}
+function syncAudio(){salonAudio.set(sound,music,mode==='table',musicVolume)}
 
 function show(content,kind){
   sheet=kind;layer.innerHTML=`<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="dialog-title">${ib('close','close','Fermer')}${content}</section>`;
@@ -4987,12 +5035,73 @@ function help(){
     <h3>Les mises et le pot</h3><p>Chaque pile sur le tapis indique ce que le joueur a misé pendant ce tour. Les blindes sont les premières mises. Quand le tour se termine, les piles rejoignent le pot au centre de la table. Le surplus d’une relance que personne ne suit revient au joueur. Le dernier joueur avec des jetons gagne le tournoi. Les jetons sont fictifs. Le montant indiqué près de chaque pile fait foi.</p>`,'help')
 }
 function mixButtons(){
-  return [['sound',sound,'Son général'],['music',music,'Musique de fond']].map(([cmd,on,title])=>`<button type="button" class="toggle" role="switch" aria-checked="${on}" data-cmd="${cmd}">${title}<i></i></button>`).join('')
+  const toggle=(cmd,on,title)=>`<button type="button" class="toggle" role="switch" aria-checked="${on}" data-cmd="${cmd}" ${cmd!=='sound'&&!sound?'disabled':''}>${title}<i></i></button>`;
+  const vol=music?musicVolume:0;
+  return `${toggle('sound',sound,'Son général')}
+    ${toggle('music',music,'Musique de fond')}
+    <div class="music-level">
+      <label for="psc-volume">Volume de la musique</label><output for="psc-volume">${vol} %</output>
+      <input id="psc-volume" type="range" min="0" max="100" step="1" value="${vol}" aria-valuetext="${vol} %" ${sound?'':'disabled'}>
+    </div>
+    ${toggle('taps',taps,'Sons des boutons')}`
+}
+function audioPanel(){
+  show(`<h2 id="dialog-title">Paramètres audio</h2>
+    <div class="mixer">${mixButtons()}</div>
+    <p class="audio-note">Le volume de la musique s’applique aux menus et à la table. Les cartes et les jetons gardent leur volume.</p>`,'audio')
+}
+function refreshMixer(){
+  const button=root.querySelector('[data-cmd="sound"],[data-cmd="audio-panel"]');
+  if(button)button.outerHTML=soundButton();
+  if(sheet!=='menu'&&sheet!=='audio')return;
+  const panel=$('.mixer');
+  for(const [cmd,on] of [['sound',sound],['music',music],['taps',taps]]){
+    const sw=panel.querySelector('[data-cmd="'+cmd+'"]');
+    sw.setAttribute('aria-checked',String(on));
+    sw.disabled=cmd!=='sound'&&!sound
+  }
+  const slider=panel.querySelector('#psc-volume');
+  slider.disabled=!sound;
+  slider.value=music?musicVolume:0;
+  const label=slider.value+' %';
+  slider.setAttribute('aria-valuetext',label);
+  panel.querySelector('output').textContent=label
+}
+function saveMix(){
+  save('sound',sound?'on':'off');save('music',music?'on':'off');
+  save('taps',taps?'on':'off');save('musicVolume',String(musicVolume))
+}
+function toggleAudio(cmd){
+  if(cmd==='sound')sound=!sound;
+  else if(cmd==='music')music=!music;
+  else if(cmd==='taps')taps=!taps;
+  else return false;
+  saveMix();unlock();refreshMixer();
+  if(sound&&taps)salonAudio.play('tap');
+  return true
+}
+document.addEventListener('input',e=>{
+  if(e.target.id!=='psc-volume'||!sound)return;
+  const level=Number(e.target.value);
+  music=level>0;
+  if(music)musicVolume=level;
+  saveMix();syncAudio();
+  const slider=e.target,label=slider.value+' %';
+  slider.setAttribute('aria-valuetext',label);
+  $('.mixer output').textContent=label;
+  $('.mixer [data-cmd="music"]').setAttribute('aria-checked',String(music))
+});
+function menuPress(target){
+  const control=target.closest('button,input[type="radio"]');
+  if(!control||control.disabled)return;
+  const cmd=control.dataset.cmd;
+  if(sound&&taps&&(mode!=='table'||['menu','help','proof','audio'].includes(sheet)||cmd==='menu'))salonAudio.play('tap')
 }
 
 
-  let state, engineState, timer, sheet='', mode='table', offset=0, sound=true, music=true
+  let state, engineState, timer, sheet='', mode='table', offset=0, sound=true, music=true, taps=true, musicVolume=70
   let notice=null, running=false, stack=10000
+  function save(){} // Les préférences du mode solo restent propres à cette session.
   function clearModel(){}
   const players=['Toi','Gus','Marge','Tony','Jesse','Homer']
   const looks=[11,8,16,9,10,17].map(face=>castById.get(face).look)
@@ -5057,10 +5166,12 @@ function mixButtons(){
   }
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
   document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-cmd]')
+    if(b?.disabled||toggleAudio(b?.dataset.cmd))return
     unlock()
     if(e.target===layer)return hide()
-    const b=e.target.closest('[data-cmd]')
-    if(!b||b.disabled)return
+    menuPress(e.target)
+    if(!b)return
     const cmd=b.dataset.cmd
     switch(cmd){
       case 'start':case 'reset':return start(stack)
@@ -5072,13 +5183,6 @@ function mixButtons(){
       case 'spotlight':return nextSpotlight(true)
       case 'raise':return raise()
       case 'fold':case 'call':case 'check':return send(cmd)
-      case 'sound':case 'music':
-        if(cmd==='sound')sound=!sound
-        else {music=!music;if(music)sound=true}
-        syncAudio()
-        root.querySelector('[data-cmd="sound"]').outerHTML=soundButton()
-        if(sheet==='menu')$('.mixer').innerHTML=mixButtons()
-        if(sound)salonAudio.play('ui')
     }
   })
   // No running clock or actual hand before the opening gesture.
