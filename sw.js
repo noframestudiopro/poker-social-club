@@ -1,8 +1,8 @@
 // Public shell only. The game server, players, invites and requests are never cached.
-const version='3eb17634ef830fe6',prefix='psc:mobile:v1:',key=prefix+version;
+const version='fe21e09012042f17',prefix='psc:mobile:v1:',key=prefix+version;
 const relative=name=>new URL(name,self.registration.scope).href;
 const start=relative('index.html');
-const resources=['club-3eb17634ef830fe6.js','portraits-3eb17634ef830fe6.js','croupier.webp','index.html','manifest.webmanifest','psc-192.png','psc-512.png','psc-180.png','psc-maskable.png'].map(relative);
+const resources=['club-fe21e09012042f17.js','portraits-fe21e09012042f17.js','croupier.webp','index.html','manifest.webmanifest','psc-192.png','psc-512.png','psc-180.png','psc-maskable.png'].map(relative);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const shell=await caches.open(key);
   await shell.addAll(resources.map(u=>new Request(u,{cache:'reload',credentials:'omit'})));
