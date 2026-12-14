@@ -1,5 +1,5 @@
 // Public shell only. The game server, players, invites and requests are never cached.
-const version='5fdc8a9f9381515e',prefix='psc:mobile:v1:',key=prefix+version;
+const version='318ec5ffeba954b1',prefix='psc:mobile:v1:',key=prefix+version;
 const relative=name=>new URL(name,self.registration.scope).href;
 const start=relative('index.html');
 const resources=['index.html','manifest.webmanifest','psc-192.png','psc-512.png','psc-180.png','psc-maskable.png'].map(relative);
@@ -18,6 +18,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   await self.clients.claim()
 })()));
 self.addEventListener('message',e=>{
+  if(e.data?.kind==='psc-mix-probe')e.ports?.[0]?.postMessage('psc-mix-ready');
   if(e.data?.kind==='psc-version')e.source?.postMessage({kind:'psc-version',version})
 });
 // La notification ne contient ni le pseudo de l’ami ni le code de sa table.
@@ -45,8 +46,54 @@ self.addEventListener('notificationclick',e=>{
     return self.clients.openWindow(self.registration.scope+'#invitations')
   })())
 });
+// PSC Vol. 01. L’audio reste un seul M4A. Les plages HTTP servent aussi les
+// sauts de piste et les premières lectures de quelques octets sur Safari.
+const mixAddress=relative('musique/psc-vol1.m4a');
+const mixSize=24796140,mixBlock=768000;
+function mixResponse(req){
+  const range=req.headers.get('range');
+  const headers=new Headers({'Content-Type':'audio/mp4','Accept-Ranges':'bytes','Cache-Control':'no-store'});
+  let from=0,to=mixSize-1;
+  if(range){
+    const match=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+    if(!match||!(match[1]||match[2]))from=mixSize;
+    else if(!match[1])from=Math.max(0,mixSize-Number(match[2]));
+    else{
+      from=Number(match[1]);
+      if(match[2])to=Math.min(Number(match[2]),to)
+    }
+    if(from>to||from>=mixSize){
+      headers.set('Content-Range','bytes */'+mixSize);
+      return new Response(null,{status:416,headers})
+    }
+    headers.set('Content-Range','bytes '+from+'-'+to+'/'+mixSize)
+  }
+  headers.set('Content-Length',String(to-from+1));
+  const options={status:range?206:200,headers};
+  if(req.method==='HEAD')return new Response(null,options);
+  let index=Math.floor(from/mixBlock);
+  const cancel=new AbortController();
+  const stream=new ReadableStream({
+    async pull(controller){
+      const offset=index*mixBlock;
+      const link=relative('musique/vol01/'+String(index++).padStart(2,'0')+'.part');
+      const r=await fetch(link,{signal:cancel.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!r.ok)throw Error('Piste indisponible');
+      const b=new Uint8Array(await r.arrayBuffer());
+      if(b.byteLength!==Math.min(mixBlock,mixSize-offset))throw Error('Piste incomplète');
+      if(cancel.signal.aborted)return;
+      controller.enqueue(b.subarray(Math.max(0,from-offset),Math.min(b.length,to-offset+1)));
+      if(offset+b.length>to)controller.close()
+    },
+    cancel(){cancel.abort()}
+  });
+  return new Response(stream,options)
+}
 self.addEventListener('fetch',event=>{
   const req=event.request,u=new URL(req.url);
+  if((req.method==='GET'||req.method==='HEAD')&&u.href===mixAddress){
+    event.respondWith(mixResponse(req));return
+  }
   if(req.method!=='GET'||!u.href.startsWith(self.registration.scope))return;
   const clean=u.origin+u.pathname;
   if(req.mode==='navigate'&&(clean===self.registration.scope||clean===start)){
