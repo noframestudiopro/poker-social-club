@@ -1,5 +1,5 @@
 // Public shell only. The game server, players, invites and requests are never cached.
-const version='318ec5ffeba954b1',prefix='psc:mobile:v1:',key=prefix+version;
+const version='13b6275e4dff322b',prefix='psc:mobile:v1:',key=prefix+version;
 const relative=name=>new URL(name,self.registration.scope).href;
 const start=relative('index.html');
 const resources=['index.html','manifest.webmanifest','psc-192.png','psc-512.png','psc-180.png','psc-maskable.png'].map(relative);
@@ -46,10 +46,10 @@ self.addEventListener('notificationclick',e=>{
     return self.clients.openWindow(self.registration.scope+'#invitations')
   })())
 });
-// PSC Vol. 01. L’audio reste un seul M4A. Les plages HTTP servent aussi les
+// PSC Vol. 01 · AAC stéréo 44,1 kHz. Le lecteur reçoit un M4A continu. Les plages HTTP servent aussi les
 // sauts de piste et les premières lectures de quelques octets sur Safari.
 const mixAddress=relative('musique/psc-vol1.m4a');
-const mixSize=24796140,mixBlock=768000;
+const mixSize=90478739,mixBlock=768000;
 function mixResponse(req){
   const range=req.headers.get('range');
   const headers=new Headers({'Content-Type':'audio/mp4','Accept-Ranges':'bytes','Cache-Control':'no-store'});
@@ -76,7 +76,7 @@ function mixResponse(req){
   const stream=new ReadableStream({
     async pull(controller){
       const offset=index*mixBlock;
-      const link=relative('musique/vol01/'+String(index++).padStart(2,'0')+'.part');
+      const link=relative('musique/vol01-hq/'+String(index++).padStart(3,'0')+'.part');
       const r=await fetch(link,{signal:cancel.signal,credentials:'omit',referrerPolicy:'no-referrer'});
       if(!r.ok)throw Error('Piste indisponible');
       const b=new Uint8Array(await r.arrayBuffer());
